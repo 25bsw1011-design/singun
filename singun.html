@@ -1,0 +1,144 @@
+print("신건은 이재명을 지지한다")
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>고령층 문화·여가시설 안내</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #4CAF50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 24px;
+    }
+    #survey {
+      padding: 20px;
+      background-color: #f0f0f0;
+    }
+    #map {
+      height: 500px;
+      width: 100%;
+    }
+    .filter-buttons {
+      padding: 10px;
+      text-align: center;
+      background-color: #e0e0e0;
+    }
+    .filter-buttons button {
+      margin: 5px;
+      padding: 10px 15px;
+      font-size: 16px;
+    }
+    #info {
+      padding: 15px;
+      background-color: #fafafa;
+      border-top: 1px solid #ccc;
+    }
+    label {
+      font-size: 18px;
+      margin-right: 10px;
+    }
+    select {
+      font-size: 16px;
+      padding: 5px;
+    }
+  </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+  <header>고령층 문화·여가시설 안내</header>
+
+  <!-- 초기 설문 -->
+  <div id="survey">
+    <label for="categorySelect">오늘 필요한 서비스는 무엇인가요?</label>
+    <select id="categorySelect">
+      <option value="all">전체</option>
+      <option value="health">건강/의료</option>
+      <option value="education">교육/학습</option>
+      <option value="leisure">여가/사회활동</option>
+      <option value="housing">주거/생활지원</option>
+      <option value="homecare">재가/방문 서비스</option>
+      <option value="nutrition">영양/식사</option>
+      <option value="mental">정신건강/상담</option>
+      <option value="exercise">운동/재활</option>
+    </select>
+  </div>
+
+  <!-- 카테고리 버튼 -->
+  <div class="filter-buttons">
+    <button onclick="filterCategory('all')">전체</button>
+    <button onclick="filterCategory('health')">건강/의료</button>
+    <button onclick="filterCategory('education')">교육/학습</button>
+    <button onclick="filterCategory('leisure')">여가/사회활동</button>
+  </div>
+
+  <!-- 지도 -->
+  <div id="map"></div>
+
+  <!-- 시설 상세 정보 -->
+  <div id="info">
+    <strong>시설 정보:</strong>
+    <p id="facilityInfo">지도에서 시설을 선택하면 정보가 표시됩니다.</p>
+  </div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // 지도 초기화
+    var map = L.map('map').setView([37.5665, 126.9780], 13); // 서울 중심 좌표
+
+    // OSM 타일 적용
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // 샘플 시설 데이터
+    var facilities = [
+      {name:"노인요양시설 A", category:"health", lat:37.5700, lng:126.9769, info:"요양시설 상세 설명입니다."},
+      {name:"평생교육센터 B", category:"education", lat:37.5650, lng:126.9820, info:"교육시설 상세 설명입니다."},
+      {name:"경로당 C", category:"leisure", lat:37.5620, lng:126.9750, info:"여가시설 상세 설명입니다."},
+      {name:"노인체육센터 D", category:"exercise", lat:37.5680, lng:126.9810, info:"운동/재활 시설 상세 설명입니다."}
+    ];
+
+    var markers = [];
+
+    function addMarkers(category) {
+      // 기존 마커 제거
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+
+      // 조건에 맞는 마커 추가
+      facilities.forEach(f => {
+        if(category === "all" || f.category === category) {
+          var marker = L.marker([f.lat, f.lng]).addTo(map)
+            .bindPopup(`<strong>${f.name}</strong><br>${f.info}`);
+          marker.on('click', function() {
+            document.getElementById('facilityInfo').innerText = f.name + " - " + f.info;
+          });
+          markers.push(marker);
+        }
+      });
+    }
+
+    // 초기 전체 표시
+    addMarkers("all");
+
+    // 카테고리 필터
+    function filterCategory(category) {
+      addMarkers(category);
+    }
+
+    // 설문 선택 반영
+    document.getElementById('categorySelect').addEventListener('change', function() {
+      filterCategory(this.value);
+    });
+  </script>
+</body>
+</html>
